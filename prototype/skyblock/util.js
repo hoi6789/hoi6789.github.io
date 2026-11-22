@@ -1,0 +1,158 @@
+/**
+ * Information stored by items.
+ * @typedef {Object} ItemData
+ * @property {string} name - human-readable name
+ * @property {string} texture - url to texture, defaults to placeholder
+ * @property {number} type - itemtype, defaults to generic
+ * @property {boolean} stackable - whether or not each item should be treated as a unique specimen, defaults to no
+ * @property {number} rarity - item rarity, defaults to 0 (common)
+ */
+
+/**
+ * @typedef {Object} LootPool
+ * @property {number} count - how much of that item should be awarded
+ * @property {number} chance - odds that this item should be awarded, defaults to 1
+ * @property {Array} specialFortune - list of "extra fortune types" that should be used in addition to default fortune when rolling
+ * @property {number} rarity - what rarity type to use for announcements, defaults to 0
+ */
+
+/**
+ * @enum {number}
+ */
+export const ITEMTYPE = {
+    Generic: 0,
+    Tool: 1,
+    Helmet: 2,
+    Chestplate: 3,
+    Leggings: 4,
+    Boots: 5,
+    Necklace: 6,
+    Gloves: 7,
+    Belt: 8,
+    Cloak: 9,
+    Accessory: 10,
+}
+
+export const std = {
+    getStat(statName) {
+        if(typeof window.Game.Stats[statName] != "undefined") {
+            return window.Game.Stats[statName].value;
+        } else return 0;
+    },
+    gainItem(item, count) {
+        var itemData = window.Game.Data.items[item];
+        var flooredCount = Math.floor(count);
+        var decimal = count - flooredCount;
+        console.log(itemData);
+        if(typeof window.Game.Inventory[item] == "undefined") {
+            window.Game.Inventory[item] = new Item(itemData);
+        }
+        if(Math.random() <= decimal) {
+            flooredCount += 1;
+        }
+        window.Game.Inventory[item].count += flooredCount;
+        std.print(`Gained ${flooredCount} ${itemData.name}`)
+    },
+    gainXP(skill, count) {
+        if(typeof window.Game.SkillXP[skill] == "undefined") {
+            window.Game.SkillXP[skill] = 0;
+        }
+        window.Game.SkillXP[skill] += count;
+    },
+    print(text) {
+        var newLog = document.createElement("p");
+        newLog.innerHTML = text;
+        document.getElementById("rightPanel").appendChild(newLog);
+    }
+}
+
+export class ResourceNode {
+    name;
+    texture;
+    maxHP;
+    HP;
+    maxCharges;
+    charges;
+    rechargeTime;
+    recharge;
+    lootPool;
+    xp;
+
+    /**
+     * 
+     * @param {string} name 
+     * @param {number} hp 
+     * @param {number} charges 
+     * @param {number} rechargeTime 
+     * @param {LootPool} lootPool 
+     * @param {number} xp 
+     */
+    constructor(name, texture, hp, charges, rechargeTime, xp, lootPool) {
+        this.name = name;
+        this.texture = texture
+
+        this.maxHP = hp;
+        this.maxCharges = charges;
+        this.rechargeTime = rechargeTime;
+        
+        this.lootPool = lootPool;
+        this.xp = xp;
+
+        this.HP = this.maxHP;
+        this.charges = this.maxCharges;
+        this.recharge = this.rechargeTime;
+    }
+
+    /**
+     * Thing that happens every game tick
+     */
+    onTick() {
+        this.HP -= 1;
+        if(this.HP <= 0) {
+            this.onLoot();
+        }
+    }
+
+    /**
+     * Thing that happens when the node is fully broken
+     */
+    onLoot() {
+
+    }
+
+    onDeplete() {
+
+    }
+
+    onReplenish() {
+
+    }
+
+    updateData() {
+        
+    }
+}
+
+export class Item {
+    /**
+     * @type {ItemData}
+     */
+    itemData = {
+        name: "N/A",
+        texture: "./data/base/assets/placeholder.png",
+        type: ITEMTYPE.Generic,
+        stackable: true,
+    };
+    count = 0;
+    stacks = [];
+
+    /**
+     * 
+     * @param {ItemData} itemData 
+     */
+    constructor(itemData) {
+        Object.assign(this.itemData, itemData);
+    }
+}
+
+//ResourceNode.onTick()

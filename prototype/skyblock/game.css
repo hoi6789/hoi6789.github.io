@@ -1,0 +1,44 @@
+html, body {
+    margin: 0px;
+    height: 100%;
+    overflow: hidden;
+    image-rendering: crisp-edges;
+}
+
+.flexbox {
+    display: flex;
+    height: calc(100% - 28px);
+}
+
+.flexContainer {
+    padding: 5px;
+    border: 1px solid black;
+    overflow: auto;
+}
+
+#islandUI {
+    width: 75%;
+}
+
+#leftPanel {
+    width: 5%;
+    border-left: 0px;
+    display: flex;
+    flex-direction: column;
+}
+
+#rightPanel {
+    width: 25%;
+    border-right: 0px;
+}
+
+#rightPanel p {
+    margin-top: 0;
+    margin-bottom: 0;
+}
+
+#header {
+    top: 0;
+    padding: 5px;
+    background-color: aliceblue;
+}
