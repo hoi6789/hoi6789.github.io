@@ -25,6 +25,9 @@ html, body {
     border-left: 0px;
     display: flex;
     flex-direction: column;
+    padding: 0px;
+    overflow: clip auto;
+    overflow-clip-margin: 3261px;
 }
 
 #rightPanel {
@@ -35,6 +38,38 @@ html, body {
 #rightPanel p {
     margin-top: 0;
     margin-bottom: 0;
+}
+
+.islandButtonContainer {
+    padding: 4px;
+    transition: all 0.2s;
+    overflow: clip auto;
+    overflow-clip-margin: 3261px;
+}
+
+.islandButtonContainer:hover {
+    background-color: aqua;
+    margin-right: -100%;
+    overflow: clip auto;
+    overflow-clip-margin: 3261px;
+}
+
+.islandButtonContainer img {
+    width: 100%;
+    overflow: clip auto;
+    overflow-clip-margin: 3261px;
+}
+
+.islandDiv {
+    background-color: aqua;
+}
+
+.subAreaDiv {
+    background-color: pink;
+}
+
+.nodeDiv {
+    background-color: lavender;
 }
 
 #header {

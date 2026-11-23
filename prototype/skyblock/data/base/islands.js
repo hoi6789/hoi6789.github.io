@@ -3,6 +3,7 @@ import * as mining from "./skills/mining.js"
 export default {
     hub: {
         name: "The Hub",
+        image: "test",
         subAreas: {
             coalMines: {
                 name: "Coal Mines",
@@ -40,6 +41,7 @@ export default {
     },
     mine: {
         name: "Deep Caverns",
+        image: "test",
         subAreas: {
             goldMine: {
                 name: "Gold Mines",
