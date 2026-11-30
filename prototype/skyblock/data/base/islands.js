@@ -24,6 +24,54 @@ export default {
                             specialFortune: ["furnaceFortune"]
                         }
                     }),
+                    iron2: new mining.MiningNode("Iron", "", 15, 4, 5, 5, {
+                        iron: {
+                            count: 1,
+                            specialFortune: ["furnaceFortune"]
+                        }
+                    }),
+                    iron3: new mining.MiningNode("Iron", "", 15, 4, 5, 5, {
+                        iron: {
+                            count: 1,
+                            specialFortune: ["furnaceFortune"]
+                        }
+                    }),
+                    iron4: new mining.MiningNode("Iron", "", 15, 4, 5, 5, {
+                        iron: {
+                            count: 1,
+                            specialFortune: ["furnaceFortune"]
+                        }
+                    }),
+                    iron5: new mining.MiningNode("Iron", "", 15, 4, 5, 5, {
+                        iron: {
+                            count: 1,
+                            specialFortune: ["furnaceFortune"]
+                        }
+                    }),
+                    iron6: new mining.MiningNode("Iron", "", 15, 4, 5, 5, {
+                        iron: {
+                            count: 1,
+                            specialFortune: ["furnaceFortune"]
+                        }
+                    }),
+                    iron7: new mining.MiningNode("Iron", "", 15, 4, 5, 5, {
+                        iron: {
+                            count: 1,
+                            specialFortune: ["furnaceFortune"]
+                        }
+                    }),
+                    iron8: new mining.MiningNode("Iron", "", 15, 4, 5, 5, {
+                        iron: {
+                            count: 1,
+                            specialFortune: ["furnaceFortune"]
+                        }
+                    }),
+                    iron9: new mining.MiningNode("Iron", "", 15, 4, 5, 5, {
+                        iron: {
+                            count: 1,
+                            specialFortune: ["furnaceFortune"]
+                        }
+                    }),
                 }
             },
             barn: {

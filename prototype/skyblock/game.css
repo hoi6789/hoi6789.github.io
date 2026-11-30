@@ -27,7 +27,6 @@ html, body {
     flex-direction: column;
     padding: 0px;
     overflow: clip auto;
-    overflow-clip-margin: 3261px;
 }
 
 #rightPanel {
@@ -43,33 +42,56 @@ html, body {
 .islandButtonContainer {
     padding: 4px;
     transition: all 0.2s;
-    overflow: clip auto;
-    overflow-clip-margin: 3261px;
 }
 
 .islandButtonContainer:hover {
     background-color: aqua;
-    margin-right: -100%;
-    overflow: clip auto;
-    overflow-clip-margin: 3261px;
+    /*margin-right: -100%;*/
 }
 
 .islandButtonContainer img {
     width: 100%;
-    overflow: clip auto;
-    overflow-clip-margin: 3261px;
+}
+
+
+.islandButtonTooltip {
+    background-color: gainsboro;
+    transition: all 0.2s;
+    position: absolute;
+    margin-left: calc(4px);
+    overflow: hidden;
+    white-space: pre;
+    width: 0%;
+    padding-top: 15px;
+    padding-bottom: 15px;
+}
+
+.islandButtonContainer:hover .islandButtonTooltip {
+    width: 15%;
 }
 
 .islandDiv {
     background-color: aqua;
 }
 
-.subAreaDiv {
+.subAreaGrid {
     background-color: pink;
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(100px, 1fr));
 }
 
-.nodeDiv {
+.nodeContainer {
     background-color: lavender;
+    text-align: center; 
+    padding: 2px;
+}
+
+.nodeContainer:hover {
+    background-color: bisque;
+}
+
+.nodeContainer img {
+    width: 70%;
 }
 
 #header {

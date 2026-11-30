@@ -87,9 +87,9 @@ export class ResourceNode {
      * @param {LootPool} lootPool 
      * @param {number} xp 
      */
-    constructor(name, texture, hp, charges, rechargeTime, xp, lootPool) {
+    constructor(name, image, hp, charges, rechargeTime, xp, lootPool) {
         this.name = name;
-        this.texture = texture
+        this.image = image
 
         this.maxHP = hp;
         this.maxCharges = charges;

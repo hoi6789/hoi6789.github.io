@@ -4,6 +4,7 @@ import * as util from "./util.js"
 var skills = [mining]
 
 window.Game = {
+    Speed: 200,
     Data: {
         items: {}
     },
@@ -29,7 +30,7 @@ window.Game = {
         newIslandDisplay.innerHTML = `
         <span>${Game.Islands[island].name}</span>
         `
-        for(var subKey of Object.keys(Game.Islands[island].subAreas)) {
+        for(let subKey of Object.keys(Game.Islands[island].subAreas)) {
             var newSubDisplay = document.createElement("div");
             newSubDisplay.id = island + subKey;
             newSubDisplay.classList.add("subAreaDiv");
@@ -37,15 +38,46 @@ window.Game = {
             <span>${Game.Islands[island].subAreas[subKey].name}</span>
             `;
             newIslandDisplay.appendChild(newSubDisplay);
-            for(var subNode of Object.keys(Game.Islands[island].subAreas[subKey].nodes)) {
+
+            var newSubGrid = document.createElement("div");
+            newSubGrid.classList.add("subAreaGrid");
+            newSubDisplay.appendChild(newSubGrid);
+
+            for(let subNode of Object.keys(Game.Islands[island].subAreas[subKey].nodes)) {
+                var node = Game.Islands[island].subAreas[subKey].nodes[subNode];
                 var newNodeDisplay = document.createElement("div");
                 newNodeDisplay.id = island + subKey + subNode;
-                newNodeDisplay.classList.add("nodeDiv");
+                newNodeDisplay.classList.add("nodeContainer");
+                newNodeDisplay.addEventListener("click", function(e) {
+                    window.Game.setAction(island, subKey, subNode);
+                })
+
+                var nodeImg = document.createElement("img");
+                nodeImg.src = node.image;
+                nodeImg.addEventListener("error", function(e) {
+                    this.src = './data/base/assets/placeholder.png';
+                    console.log("error lol");
+                })
+
+                var timerText = document.createElement("div");
+                timerText.id = "timer" + island + subKey + subNode;
+                timerText.innerHTML = `${node.HP * Game.Speed / 1000}s / ${node.maxHP * Game.Speed / 1000}s`;
+                
+                var progressBar = document.createElement("div");
+                progressBar.id = "progress" + island + subKey + subNode;
+                progressBar.innerHTML = "css fake progress bar"
+
+                var subText = document.createElement("div");
+                subText.id = "timer" + island + subKey + subNode;
+                subText.innerHTML = "test";
+
                 newNodeDisplay.innerHTML = `
-                <span>${Game.Islands[island].subAreas[subKey].nodes[subNode].name}</span>
-                <button onclick="window.Game.setAction('${island}', '${subKey}', '${subNode}')">Begin</button>
+                <div>${node.name}</div>
                 `;
-                newSubDisplay.appendChild(newNodeDisplay);
+
+                newNodeDisplay.append(nodeImg, timerText, progressBar, subText);
+
+                newSubGrid.appendChild(newNodeDisplay);
             }
         }
         body.innerHTML = "";
@@ -58,20 +90,26 @@ window.Game = {
             var newIslandButton = document.createElement("span");
             newIslandButton.setAttribute("onclick", `Game.displayIsland('${key}')`);
             newIslandButton.classList.add("islandButtonContainer")
+
             var islandImg = document.createElement("img");
             islandImg.src = Game.Islands[key].image;
-            islandImg.setAttribute("onerror", "this.src = './data/base/assets/placeholder.png'");
-            /*addEventListener("error", (event) => {
-                islandImg.src = "./data/base/assets/placeholder.png";
-                console.log("error lol " + islandImg)
-            });*/
+            islandImg.addEventListener("error", function(e) {
+                this.src = './data/base/assets/placeholder.png';
+                console.log("error lol");
+            })
+
+            var tooltipSpan = document.createElement("span");
+            tooltipSpan.classList.add("islandButtonTooltip")
+            tooltipSpan.innerHTML = Game.Islands[key].name;
+
             newIslandButton.appendChild(islandImg);
+            newIslandButton.appendChild(tooltipSpan);
             leftPanel.appendChild(newIslandButton);
         }
         
     },
 
-    updateDOM() {
+    updateDOM(island, subArea, node) {
 
     },
 
@@ -94,7 +132,7 @@ Object.assign(Game.Islands, islands.default)
 
 Game.loadIslands();
 Game.displayIsland("hub");
-setInterval(Game.doGameTick, 200);
+setInterval(Game.doGameTick, Game.Speed);
 
 window.Util = util;
 console.log(Game.Data)
