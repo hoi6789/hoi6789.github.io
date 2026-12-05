@@ -8,7 +8,7 @@ export default {
             coalMines: {
                 name: "Coal Mines",
                 nodes: {
-                    stone: new mining.MiningNode("Stone", "", 5, 999999, 1, 1,{
+                    stone: new mining.MiningNode("Stone", "", 5, -1, 1, 1,{
                         stone: {
                             count: 1,
                         }

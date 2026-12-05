@@ -8,6 +8,45 @@ class MiningNode extends ResourceNode {
     //constructor(name, hp, charges, rechargeTime, lootPool, xp) {
     //    super(name, hp, charges, rechargeTime, lootPool, xp);
     //}
+    elements = [
+        {
+            type: "label",
+            id: "timerLabel",
+            value(parent) {
+                if(parent.charges == 0) {
+                    return `${parent.recharge * window.Game.Speed / 1000}s / ${parent.rechargeTime * window.Game.Speed / 1000}s`;
+                }
+                return `${parent.HP * window.Game.Speed / 1000}s / ${parent.maxHP * window.Game.Speed / 1000}s`;
+            }
+        },
+        {
+            type: "progress",
+            id: "progressBar",
+            color(parent) {
+                if(parent.charges == 0) {
+                    return "red";
+                }
+                return "yellow";
+            },
+            value(parent) {
+                if(parent.charges == 0) {
+                    return 1 - parent.recharge / parent.rechargeTime;
+                }
+                return parent.HP / parent.maxHP;
+            }
+        },
+        {
+            type: "label",
+            id: "chargesLabel",
+            value(parent) {
+                if(parent.charges >= 0) {
+                    return `${parent.charges} / ${parent.maxCharges} remaining`;
+                }
+                return ""
+            }
+        }
+    ]
+
     onTick() {
         console.log("ticking")
         if(this.charges == 0) {

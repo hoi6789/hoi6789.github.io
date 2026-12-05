@@ -1,0 +1,10 @@
+content goals:
+- inventory item hover logic
+- ability to wear equipment via inventory
+- make skill xp work
+- make stats work
+- add crafting
+- add collections and collections data
+
+stretch goals:
+- make fake css progress bars wrap properly lol

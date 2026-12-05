@@ -51,6 +51,9 @@ export const std = {
             flooredCount += 1;
         }
         window.Game.Inventory[item].count += flooredCount;
+        if(window.Game.DisplayState == "inventory") {
+            window.Game.loadInventory();
+        }
         std.print(`Gained ${flooredCount} ${itemData.name}`)
     },
     gainXP(skill, count) {
@@ -69,6 +72,9 @@ export const std = {
 export class ResourceNode {
     name;
     texture;
+
+    elements;
+
     maxHP;
     HP;
     maxCharges;
