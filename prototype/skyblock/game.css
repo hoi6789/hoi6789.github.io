@@ -78,10 +78,12 @@ html, body {
     background-color: pink;
     display: grid;
     grid-template-columns: repeat(auto-fill, minmax(100px, 1fr));
+    border: 1px solid black;
 }
 
 .nodeContainer {
     background-color: lavender;
+    border: 1px solid black;
     text-align: center; 
     padding: 2px;
 }
@@ -122,6 +124,10 @@ html, body {
     border: 1px solid black;
     text-align: center;
     padding: 2px;
+}
+
+.itemContainer img {
+    width: 70%;
 }
 
 #header {

@@ -111,7 +111,18 @@ var items = {
     pickaxe: {
         name: "Pickaxe",
         type: ITEMTYPE.Tool,
-        stackable: false
+        stackable: false,
+        stats: {
+            miningFortune: 100
+        }
+    },
+    helmet: {
+        name: "Mining Helmet",
+        type: ITEMTYPE.Helmet,
+        stackable: false,
+        stats: {
+            miningSpeed: 100
+        }
     }
 }
 

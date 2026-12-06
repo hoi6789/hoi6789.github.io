@@ -6,14 +6,26 @@ var skills = [mining]
 window.Game = {
     Speed: 200,
     Data: {
-        items: {}
+        items: {},
+        stats: {},
     },
     Stats: {},
     Islands: {},
     Inventory: {},
+    Equipment: {
+        Helmet: undefined,
+        Chestplate: undefined,
+        Leggings: undefined,
+        Boots: undefined,
+    },
+    HeldItems: {
+        main: undefined,
+        offHand: [],
+    },
     SkillXP: {},
     CurrentAction: undefined,
 
+    Listeners: {},
     DisplayState: undefined,
     
     doGameTick() {
@@ -95,27 +107,6 @@ window.Game = {
                     }
                     newNodeDisplay.appendChild(output);
                 }
-
-                /*
-                var timerText = document.createElement("div");
-                timerText.id = "timer" + island + subKey + subNode;
-                timerText.innerHTML = `${node.HP * Game.Speed / 1000}s / ${node.maxHP * Game.Speed / 1000}s`;
-                
-                var progressBar = document.createElement("div");
-                progressBar.id = "progress" + island + subKey + subNode;
-                progressBar.classList.add("progressBar");
-                progressBar.innerHTML = "<div class='progressBarInner'></div>";
-
-                var subText = document.createElement("div");
-                subText.id = "timer" + island + subKey + subNode;
-                subText.innerHTML = "test";
-
-                newNodeDisplay.innerHTML = `
-                <div>${node.name}</div>
-                `;
-
-                newNodeDisplay.append(nodeImg, timerText, progressBar, subText);
-                */
                 newSubGrid.appendChild(newNodeDisplay);
             }
         }
@@ -151,6 +142,42 @@ window.Game = {
 
     loadInventory() {
         var body = document.getElementById("islandUI");
+        body.innerHTML = "";
+
+        // create the equipment ui. one row for equipment, one row for 
+        var equipmentDisplay = document.createElement("div");
+        equipmentDisplay.classList.add("inventoryGrid");
+        for(let key of Object.keys(Game.Equipment)) {
+            var equipment = document.createElement("div");
+            equipment.classList.add("itemContainer");
+            equipment.id = key + "storage";
+            var empty = false;
+            if(typeof Game.Equipment[key] == "undefined") empty = true;
+
+            var itemName = document.createElement("p");
+            if(empty) {
+                itemName.textContent = key;
+            } else {
+                itemName.textContent = Game.Equipment[key].itemData.name
+            }
+            equipment.appendChild(itemName);
+
+            var itemImage = document.createElement("img");
+            if(empty) {
+                itemImage.src = `./data/base/assets/ui/no${key}.png`;
+            } else {
+                itemImage.src = Game.Equipment[key].itemData.texture;
+            }
+            itemImage.addEventListener("error", function(e) {
+                this.src = './data/base/assets/placeholder.png';
+                console.log("error lol");
+            })
+            equipment.appendChild(itemImage);
+            equipmentDisplay.appendChild(equipment)
+        }
+        body.appendChild(equipmentDisplay);
+
+        // create the inventory grid
         var inventoryDisplay = document.createElement("div");
         inventoryDisplay.classList.add("inventoryGrid");
         for(let key of Object.keys(Game.Inventory)) {
@@ -175,7 +202,6 @@ window.Game = {
 
             inventoryDisplay.appendChild(item);
         }
-        body.innerHTML = "";
         body.appendChild(inventoryDisplay);
         Game.DisplayState = "inventory";
     },
@@ -202,14 +228,33 @@ window.Game = {
     setAction(island, subArea, node) {
         this.CurrentAction = [island, subArea, node];
     },
+
+    updateStats() {
+        Game.Stats = {}; 
+        for(let stat of Object.keys(Game.Data.stats)) {
+            Game.Stats[stat] = Game.Data.stats[stat].base;
+        }
+        for(let equipmentKey of Object.keys(Game.Equipment)) {
+            if(typeof Game.Equipment[equipmentKey] != "undefined") {
+                // do the thing that checks for stats
+                for(let stat of Object.keys(Game.Equipment[equipmentKey].itemData.stats)) {
+                    if(typeof Game.Stats[stat] != "undefined") {
+                        Game.Stats[stat] += Game.Equipment[equipmentKey].itemData.stats[stat];
+                    }
+                }
+            }
+        }
+        
+    }
 }
 
 for(var i = 0; i < skills.length; i++) {
     // Load items
     console.log(skills[i])
-    //console.log(skill.items)
-    Object.assign(Game.Data.items, skills[i].items)
+    Object.assign(Game.Data.items, skills[i].items);
     // Load stats
+    Object.assign(Game.Data.stats, skills[i].stats);
+    Game.updateStats();
     // Load ?? 
 }
 

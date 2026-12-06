@@ -36,7 +36,7 @@ export const ITEMTYPE = {
 export const std = {
     getStat(statName) {
         if(typeof window.Game.Stats[statName] != "undefined") {
-            return window.Game.Stats[statName].value;
+            return window.Game.Stats[statName];
         } else return 0;
     },
     gainItem(item, count) {
