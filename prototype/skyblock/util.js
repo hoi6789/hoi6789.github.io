@@ -65,7 +65,9 @@ export const std = {
     print(text) {
         var newLog = document.createElement("p");
         newLog.innerHTML = text;
-        document.getElementById("rightPanel").appendChild(newLog);
+        var rightPanel = document.getElementById("rightPanel")
+        rightPanel.appendChild(newLog);
+        rightPanel.scrollTop += newLog.clientHeight;
     }
 }
 

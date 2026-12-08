@@ -67,7 +67,7 @@ window.Game = {
                 newNodeDisplay.classList.add("nodeContainer");
                 newNodeDisplay.addEventListener("click", function(e) {
                     window.Game.setAction(island, subKey, subNode);
-                })
+                });
 
                 var nodeNameDisplay = document.createElement("div");
                 nodeNameDisplay.innerText = node.name;
@@ -78,7 +78,7 @@ window.Game = {
                 nodeImg.addEventListener("error", function(e) {
                     this.src = './data/base/assets/placeholder.png';
                     console.log("error lol");
-                })
+                });
                 newNodeDisplay.appendChild(nodeImg);
 
 
@@ -144,7 +144,7 @@ window.Game = {
         var body = document.getElementById("islandUI");
         body.innerHTML = "";
 
-        // create the equipment ui. one row for equipment, one row for 
+        // create the equipment ui. one row for equipment, one row for held items
         var equipmentDisplay = document.createElement("div");
         equipmentDisplay.classList.add("inventoryGrid");
         for(let key of Object.keys(Game.Equipment)) {
@@ -201,8 +201,13 @@ window.Game = {
             item.appendChild(itemCount);
 
             inventoryDisplay.appendChild(item);
+
+            item.addEventListener("click", function(e) {
+                window.Game.displayItem(this);
+            })
         }
         body.appendChild(inventoryDisplay);
+
         Game.DisplayState = "inventory";
     },
 
@@ -227,6 +232,17 @@ window.Game = {
 
     setAction(island, subArea, node) {
         this.CurrentAction = [island, subArea, node];
+    },
+
+    displayItem(item) {
+        var selectPanel = document.getElementById("rightModal");
+        selectPanel.innerHTML = "";
+        selectPanel.style.height = "50%";
+        // render item icon
+        // render item count
+        // sell button (temporary implementation until i add money)
+        // equip button (important!!!)
+        // render lore
     },
 
     updateStats() {

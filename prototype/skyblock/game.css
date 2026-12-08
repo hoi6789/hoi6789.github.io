@@ -5,6 +5,11 @@ html, body {
     image-rendering: crisp-edges;
 }
 
+p {
+    margin-top: 0;
+    margin-bottom: 0;
+}
+
 .flexbox {
     display: flex;
     height: calc(100% - 28px);
@@ -30,6 +35,7 @@ html, body {
 }
 
 #rightPanel {
+    position: relative;
     width: 25%;
     border-right: 0px;
 }
@@ -37,6 +43,29 @@ html, body {
 #rightPanel p {
     margin-top: 0;
     margin-bottom: 0;
+}
+
+/*#rightModal {
+    left: 0;
+    top: 0;
+    padding: 5px;
+    background-color: aqua;
+    position: absolute;
+    width: calc(100% - 10px);
+    height: 50%;
+    visibility: hidden;
+}*/
+
+#rightModal {
+    position: sticky;
+    top: -5px;
+    height: 0%;
+    width: calc(100% + 10px);
+    background-color: aqua;
+    overflow: hidden;
+    margin: -5px;
+    margin-bottom: 5px;
+    transition: all 0.2s;
 }
 
 .islandButtonContainer {
@@ -128,6 +157,10 @@ html, body {
 
 .itemContainer img {
     width: 70%;
+}
+
+.itemContainer:hover {
+    background-color: aliceblue;
 }
 
 #header {

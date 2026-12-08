@@ -1,6 +1,8 @@
 content goals:
-- inventory item hover logic
-- ability to wear equipment via inventory
+- finish implementing inventory item right modal
+    - refactor items to use tags instead of the itemType enum
+    - implement non-stackable item functionality
+    - implement selling and also coins. they will be useless and hidden like everything else
 - make skill xp work
 - make stats work
 - add crafting
