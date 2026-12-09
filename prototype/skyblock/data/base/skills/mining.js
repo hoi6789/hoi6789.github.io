@@ -48,7 +48,7 @@ class MiningNode extends ResourceNode {
     ]
 
     onTick() {
-        console.log("ticking")
+        //console.log("ticking")
         if(this.charges == 0) {
             this.recharge -= 1;
             if(this.recharge <= 0) {
@@ -110,15 +110,15 @@ var items = {
     },
     pickaxe: {
         name: "Pickaxe",
-        type: ITEMTYPE.Tool,
         stackable: false,
+        tags: ["equippable", "tool"],
         stats: {
             miningFortune: 100
         }
     },
     helmet: {
         name: "Mining Helmet",
-        type: ITEMTYPE.Helmet,
+        tags: ["equippable", "helmet"],
         stackable: false,
         stats: {
             miningSpeed: 100

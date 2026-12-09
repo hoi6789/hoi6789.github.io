@@ -32,7 +32,10 @@ window.Game = {
        // console.log(typeof Game.CurrentAction)
         if(typeof Game.CurrentAction != "undefined") {
             Game.Islands[Game.CurrentAction[0]].subAreas[Game.CurrentAction[1]].nodes[Game.CurrentAction[2]].onTick();
-            Game.updateDOM(Game.CurrentAction[0], Game.CurrentAction[1], Game.CurrentAction[2]);
+            if(Game.DisplayState == "island") {
+                Game.updateDOM(Game.CurrentAction[0], Game.CurrentAction[1], Game.CurrentAction[2]);
+            }
+           
         }
        // console.log("tick");
     },
@@ -203,7 +206,7 @@ window.Game = {
             inventoryDisplay.appendChild(item);
 
             item.addEventListener("click", function(e) {
-                window.Game.displayItem(this);
+                window.Game.displayItem(key);
             })
         }
         body.appendChild(inventoryDisplay);
@@ -234,14 +237,59 @@ window.Game = {
         this.CurrentAction = [island, subArea, node];
     },
 
-    displayItem(item) {
+    displayItem(itemKey) {
+        console.log(itemKey);
+        var item = Game.Inventory[itemKey];
         var selectPanel = document.getElementById("rightModal");
         selectPanel.innerHTML = "";
         selectPanel.style.height = "50%";
         // render item icon
-        // render item count
+        var itemImage = document.createElement("img");
+        itemImage.src = item.itemData.texture;
+        itemImage.addEventListener("error", function(e) {
+            this.src = './data/base/assets/placeholder.png';
+            console.log("error lol");
+        })
+        // render item name
+        var itemName = document.createElement("p");
+        itemName.innerText = `${item.itemData.name} x${item.count}`;
+        // render important item tags
+        var tagList = document.createElement("p");
+        var renderText = "";
+        for(tag of item.itemData.tags) {
+            switch(tag) {
+                case "helmet": {
+                    renderText += "Helmet";
+                } break;
+                case "chestplate": {
+                    renderText += "Chestplate";
+                } break;
+                case "leggings": {
+                    renderText += "Leggings";
+                } break;
+                case "boots": {
+                    renderText += "Boots";
+                } break;
+                case "tool": {
+                    renderText += "Tool";
+                } break;
+            }
+            renderText += ", "
+        }
+        tagList.innerText = renderText;
+        // render item stats
+        var statList = document.createElement("p");
+        for(statKey of Object.keys(item.itemData.stats)) {
+            // lol
+        }
         // sell button (temporary implementation until i add money)
+        var buttonSell = document.createElement("button");
+        buttonSell.innerText = "i'll figure this out man";
         // equip button (important!!!)
+        if(item.itemData.tags.includes("equippable")) {
+            var buttonEquip = document.createElement("button");
+            buttonEquip.innerHTML = "Equip"
+        }
         // render lore
     },
 

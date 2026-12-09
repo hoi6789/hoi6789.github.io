@@ -150,6 +150,7 @@ export class Item {
         texture: "./data/base/assets/placeholder.png",
         type: ITEMTYPE.Generic,
         stackable: true,
+        tags: [],
     };
     count = 0;
     stacks = [];
