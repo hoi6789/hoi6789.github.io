@@ -123,6 +123,14 @@ var items = {
         stats: {
             miningFortune: 100
         }
+    },
+    helmet2: {
+        name: "Nothing Helmet",
+        tags: ["equippable", "unstackable", "helmet"],
+        slot: "Helmet",
+        stats: {
+            miningFortune: 1
+        }
     }
 }
 

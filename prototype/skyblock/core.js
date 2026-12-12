@@ -13,20 +13,21 @@ window.Game = {
     Islands: {},
     Inventory: {},
     Equipment: {
+        Tool: [],
         Helmet: [],
         Chestplate: [],
         Leggings: [],
         Boots: [],
     },
-    HeldItems: {
-        main: [],
-        offhand: [],
-    },
+    Offhand: [
+        
+    ],
     SkillXP: {},
-    CurrentAction: undefined,
 
     Listeners: {},
+    CurrentAction: undefined,
     DisplayState: undefined,
+    LastItem: [undefined],
     
     doGameTick() {
        // console.log(typeof Game.CurrentAction)
@@ -154,27 +155,21 @@ window.Game = {
             var equipment = document.createElement("div");
             equipment.classList.add("itemContainer");
             equipment.id = key + "storage";
-            var empty = false;
-            if(Game.Equipment[key].length == 0) empty = true;
 
             var itemName = document.createElement("p");
-            if(empty) {
-                itemName.textContent = key;
-            } else {
-                itemName.textContent = Game.Equipment[key].itemData.name
-            }
+            itemName.textContent = key;
+            itemName.id = key + "storageName";
+            
             equipment.appendChild(itemName);
 
             var itemImage = document.createElement("img");
-            if(empty) {
-                itemImage.src = `./data/base/assets/ui/no${key}.png`;
-            } else {
-                itemImage.src = Game.Equipment[key].itemData.texture;
-            }
+            itemImage.src = `./data/base/assets/ui/no${key}.png`;
+            itemImage.id = key + "storageImage";
+            
             itemImage.addEventListener("error", function(e) {
                 this.src = './data/base/assets/placeholder.png';
                 console.log("error lol");
-            })
+            });
             equipment.appendChild(itemImage);
             equipmentDisplay.appendChild(equipment)
         }
@@ -185,6 +180,13 @@ window.Game = {
         inventoryDisplay.classList.add("inventoryGrid");
         for(let key of Object.keys(Game.Inventory)) {
             for(var i = 0; i < Game.Inventory[key].metaData.length; i++) {
+                var displayTarget = inventoryDisplay;
+                var equip = false;
+                if("equipped" in JSON.parse(Game.Inventory[key].metaData[i])) {
+                    equip = true;
+                    displayTarget = document.getElementById(`${Game.Inventory[key].itemData.slot}storage`);
+                }
+
                 var item = document.createElement("div");
                 item.classList.add("itemContainer");
                 item.dataset.metaIndex = i;
@@ -206,6 +208,10 @@ window.Game = {
                 item.appendChild(itemCount);
 
                 inventoryDisplay.appendChild(item);
+                if(equip) {
+                    displayTarget.innerHTML = "";
+                    displayTarget.appendChild(item);
+                }
 
                 item.addEventListener("click", function(e) {
                     window.Game.displayItem(key, this.dataset.metaIndex);
@@ -242,6 +248,7 @@ window.Game = {
 
     displayItem(itemKey, metaIndex) {
         console.log(itemKey);
+        Game.LastItem = [itemKey, metaIndex];
         var item = Game.Inventory[itemKey];
         var selectPanel = document.getElementById("rightModal");
         selectPanel.innerHTML = "";
@@ -299,33 +306,42 @@ window.Game = {
         // equip button (important!!!)
         if(item.itemData.tags.includes("equippable")) {
             var buttonEquip = document.createElement("button");
-            buttonEquip.innerHTML = "Equip"
+            let isEquipped = false;
+            buttonEquip.innerText = "Equip";
+            if("equipped" in JSON.parse(item.metaData[metaIndex])) {
+                isEquipped = true;
+                buttonEquip.innerText = "Unequip";
+            }
             buttonEquip.addEventListener("click", function(e) {
-                if(item.itemData.slot != "Tool") {
-                    if(window.Game.Equipment[item.itemData.slot][0].length > 0) {
-                        var itemRef = window.Game.Equipment[item.itemData.slot];
-                        delete itemRef[2].equipped;
-                        util.std.modifyItem(itemRef[0], itemRef[1], JSON.stringify(itemRef[2]));
-                        itemRef = [];
-                    }
+                var newMeta;
+                if(window.Game.Equipment[item.itemData.slot].length > 0) {
+                    var itemRef = window.Game.Equipment[item.itemData.slot];
+                    console.log(itemRef);
+                    delete itemRef[2].equipped;
+                    console.log(itemRef);
+                    newMeta = util.std.modifyItem(itemRef[0], itemRef[1], JSON.stringify(itemRef[2]), 1);
+                    window.Game.Equipment[item.itemData.slot] = [];
+                }
+                if(!isEquipped) {
                     var meta = JSON.parse(item.metaData[metaIndex]);
                     meta.equipped = true;
-                    var newMeta = util.std.modifyItem(itemKey, metaIndex, JSON.stringify(meta));
+                    newMeta = util.std.modifyItem(itemKey, metaIndex, JSON.stringify(meta), 1);
                     window.Game.Equipment[item.itemData.slot] = [itemKey, newMeta, meta];
-                } else {
-
                 }
-                
-            })
+                window.Game.updateStats();
+                window.Game.loadInventory();
+                window.Game.displayItem(itemKey, newMeta);
+            });
             var buttonAscend = document.createElement("button");
             buttonAscend.innerHTML = "ASCEND"
             buttonAscend.addEventListener("click", function(e) {
                 var meta = JSON.parse(item.metaData[metaIndex]);
+                console.log(`idk ${metaIndex}`)
                 meta.ascended = true;
-                var newMeta = util.std.modifyItem(itemKey, item.metaIndex, JSON.stringify(meta));
+                var newMeta = util.std.modifyItem(itemKey, metaIndex, JSON.stringify(meta), 1);
                 window.Game.loadInventory();
                 window.Game.displayItem(itemKey, newMeta);
-            })
+            });
             selectPanel.append(buttonEquip);
             selectPanel.append(buttonAscend);
         }
@@ -344,14 +360,15 @@ window.Game = {
                 // itemRef[0] is a string representing the itemID
                 // itemRef[1] is the metaIndex
                 // itemRef[2] is a cached copy of the metaData for error correction bullshit
-                for(let stat of Object.keys(Game.Inventory[itemRef[0]].getStats(itemRef[1], "live"))) {
+                var statCache = Game.Inventory[itemRef[0]].getStats(itemRef[1], "live")
+                for(let stat of Object.keys(statCache)) {
                     if(typeof Game.Stats[stat] != "undefined") {
-                        Game.Stats[stat] += Game.Equipment[equipmentKey].itemData.stats[stat];
+                        Game.Stats[stat] += statCache[stat];
                     }
                 }
             }
         }
-        
+        console.log(Game.Stats);
     }
 }
 
@@ -370,6 +387,8 @@ Object.assign(Game.Islands, islands.default)
 
 Game.loadIslands();
 Game.displayIsland("hub");
+util.std.gainItem("helmet", 2);
+util.std.gainItem("helmet2", 1);
 setInterval(Game.doGameTick, Game.Speed);
 
 window.Util = util;

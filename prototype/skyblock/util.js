@@ -61,12 +61,17 @@ export const std = {
         if(window.Game.DisplayState == "inventory") {
             window.Game.loadInventory();
         }
+        if(item == window.Game.LastItem[0]) {
+            window.Game.displayItem(window.Game.LastItem[0], window.Game.LastItem[1]);
+        }
         std.print(`Gained ${flooredCount} ${itemData.name}`)
     },
-    modifyItem(item, modIndex, newData, count) {
+    modifyItem(item, modIndex, newData, count = 1) {
         var toModify = window.Game.Inventory[item];
         var oldIndex = modIndex
         var newIndex = toModify.metaData.indexOf(newData);
+        var indexChanged = false;
+        console.log(newIndex);
         if(oldIndex == -1) {
             std.print("what the fuck");
             return;
@@ -86,8 +91,13 @@ export const std = {
         if(toModify.metaCount[oldIndex] == 0) {
             toModify.metaData.splice(oldIndex, 1);
             toModify.metaCount.splice(oldIndex, 1);
-            newIndex -= 1;
+            if(newIndex > oldIndex) indexChanged = true;
         }
+        if("equipped" in JSON.parse(newData)) {
+            window.Game.Equipment[window.Game.Data.items[item].slot][1] = newIndex;
+            window.Game.Equipment[window.Game.Data.items[item].slot][2] = newData;
+        }
+        console.log(newIndex);
         return newIndex;
     },
     gainXP(skill, count) {
@@ -146,7 +156,7 @@ export class ResourceNode {
     }
 
     /**
-     * Thing that happens every game tick
+     * Thing that happens every Game tick
      */
     onTick() {
         this.HP -= 1;
@@ -200,10 +210,8 @@ export class Item {
     getStats(metaIndex, context) {
         var statBlock = {};
         var addStat = function(stat, value) {
-            console.log(value);
             if(!(stat in statBlock)) statBlock[stat] = 0;
             statBlock[stat] += value;
-            console.log(statBlock);
         }
 
         var meta = JSON.parse(this.metaData[metaIndex])

@@ -1,10 +1,10 @@
 content goals:
 - finish implementing inventory item right modal
-    - refactor items to use tags instead of the itemType enum
-    - implement non-stackable item functionality
+    - implement equipping and stats
+    - set bonuses? stretch goal?
+    - effect hooks?
     - implement selling and also coins. they will be useless and hidden like everything else
 - make skill xp work
-- make stats work
 - add crafting
 - add collections and collections data
 
