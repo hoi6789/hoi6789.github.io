@@ -184,30 +184,33 @@ window.Game = {
         var inventoryDisplay = document.createElement("div");
         inventoryDisplay.classList.add("inventoryGrid");
         for(let key of Object.keys(Game.Inventory)) {
-            var item = document.createElement("div");
-            item.classList.add("itemContainer");
-            
-            var itemName = document.createElement("p");
-            itemName.textContent = Game.Inventory[key].itemData.name;
-            item.appendChild(itemName);
+            for(var i = 0; i < Game.Inventory[key].metaData.length; i++) {
+                var item = document.createElement("div");
+                item.classList.add("itemContainer");
+                item.dataset.metaIndex = i;
+                
+                var itemName = document.createElement("p");
+                itemName.textContent = Game.Inventory[key].itemData.name;
+                item.appendChild(itemName);
 
-            var itemImage = document.createElement("img");
-            itemImage.src = Game.Inventory[key].itemData.texture;
-            itemImage.addEventListener("error", function(e) {
-                this.src = './data/base/assets/placeholder.png';
-                console.log("error lol");
-            })
-            item.appendChild(itemImage);
+                var itemImage = document.createElement("img");
+                itemImage.src = Game.Inventory[key].itemData.texture;
+                itemImage.addEventListener("error", function(e) {
+                    this.src = './data/base/assets/placeholder.png';
+                    console.log("error lol");
+                })
+                item.appendChild(itemImage);
 
-            var itemCount = document.createElement("p");
-            itemCount.textContent = Game.Inventory[key].count;
-            item.appendChild(itemCount);
+                var itemCount = document.createElement("p");
+                itemCount.textContent = Game.Inventory[key].metaCount[i];
+                item.appendChild(itemCount);
 
-            inventoryDisplay.appendChild(item);
+                inventoryDisplay.appendChild(item);
 
-            item.addEventListener("click", function(e) {
-                window.Game.displayItem(key);
-            })
+                item.addEventListener("click", function(e) {
+                    window.Game.displayItem(key, this.dataset.metaIndex);
+                })
+            }
         }
         body.appendChild(inventoryDisplay);
 
@@ -237,7 +240,7 @@ window.Game = {
         this.CurrentAction = [island, subArea, node];
     },
 
-    displayItem(itemKey) {
+    displayItem(itemKey, metaIndex) {
         console.log(itemKey);
         var item = Game.Inventory[itemKey];
         var selectPanel = document.getElementById("rightModal");
@@ -250,13 +253,15 @@ window.Game = {
             this.src = './data/base/assets/placeholder.png';
             console.log("error lol");
         })
+        selectPanel.append(itemImage);
         // render item name
         var itemName = document.createElement("p");
-        itemName.innerText = `${item.itemData.name} x${item.count}`;
+        itemName.innerText = `${item.itemData.name} x${item.metaCount[metaIndex]}`;
+        selectPanel.append(itemName);
         // render important item tags
         var tagList = document.createElement("p");
         var renderText = "";
-        for(tag of item.itemData.tags) {
+        for(let tag of item.itemData.tags) {
             switch(tag) {
                 case "helmet": {
                     renderText += "Helmet";
@@ -275,13 +280,19 @@ window.Game = {
                 } break;
             }
             renderText += ", "
+            renderText = renderText.slice(0, -2);
         }
         tagList.innerText = renderText;
+        selectPanel.append(tagList);
         // render item stats
-        var statList = document.createElement("p");
-        for(statKey of Object.keys(item.itemData.stats)) {
-            // lol
+        var statList = document.createElement("div");
+        var statBlock = item.getStats(metaIndex)
+        for(let statKey of Object.keys(statBlock)) {
+            var stat = document.createElement("p");
+            stat.innerText = `${Game.Data.stats[statKey].name}: ${statBlock[statKey]}`
+            statList.appendChild(stat);
         }
+        selectPanel.append(statList);
         // sell button (temporary implementation until i add money)
         var buttonSell = document.createElement("button");
         buttonSell.innerText = "i'll figure this out man";
@@ -289,6 +300,15 @@ window.Game = {
         if(item.itemData.tags.includes("equippable")) {
             var buttonEquip = document.createElement("button");
             buttonEquip.innerHTML = "Equip"
+            var buttonAscend = document.createElement("button");
+            buttonAscend.innerHTML = "ASCEND"
+            buttonAscend.addEventListener("click", function(e) {
+                var meta = JSON.parse(item.metaData[metaIndex]);
+                meta.ascended = true;
+                util.std.modifyItem(itemKey, item.metaData[metaIndex], JSON.stringify(meta));
+            })
+            selectPanel.append(buttonEquip);
+            selectPanel.append(buttonAscend);
         }
         // render lore
     },

@@ -110,18 +110,16 @@ var items = {
     },
     pickaxe: {
         name: "Pickaxe",
-        stackable: false,
-        tags: ["equippable", "tool"],
+        tags: ["equippable", "unstackable", "tool"],
         stats: {
-            miningFortune: 100
+            miningSpeed: 100
         }
     },
     helmet: {
         name: "Mining Helmet",
-        tags: ["equippable", "helmet"],
-        stackable: false,
+        tags: ["equippable", "unstackable", "helmet"],
         stats: {
-            miningSpeed: 100
+            miningFortune: 100
         }
     }
 }

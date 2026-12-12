@@ -3,7 +3,6 @@
  * @typedef {Object} ItemData
  * @property {string} name - human-readable name
  * @property {string} texture - url to texture, defaults to placeholder
- * @property {number} type - itemtype, defaults to generic
  * @property {boolean} stackable - whether or not each item should be treated as a unique specimen, defaults to no
  * @property {number} rarity - item rarity, defaults to 0 (common)
  */
@@ -51,10 +50,39 @@ export const std = {
             flooredCount += 1;
         }
         window.Game.Inventory[item].count += flooredCount;
+        var modIndex = window.Game.Inventory[item].metaData.indexOf("{}");
+        if(modIndex == -1) {
+            window.Game.Inventory[item].metaData.push("{}");
+            window.Game.Inventory[item].metaCount.push(0);
+            modIndex = window.Game.Inventory[item].metaCount.length - 1;
+        }
+        window.Game.Inventory[item].metaCount[modIndex] += flooredCount;
+        
         if(window.Game.DisplayState == "inventory") {
             window.Game.loadInventory();
         }
         std.print(`Gained ${flooredCount} ${itemData.name}`)
+    },
+    modifyItem(item, oldData, newData) {
+        var toModify = window.Game.Inventory[item];
+        var oldIndex = toModify.metaData.indexOf(oldData);
+        var newIndex = toModify.metaData.indexOf(newData);
+        if(oldIndex == -1) {
+            std.print("Error: no item found to modify");
+            return;
+        }
+        if(newIndex == -1) {
+            toModify.metaData.push(newData);
+            toModify.metaCount.push(1);
+        } else {
+            toModify.metaCount[newIndex] += 1;
+        }
+        toModify.metaCount[oldIndex] -= 1;
+        if(toModify.metaCount[oldIndex] == 0) {
+            toModify.metaData.splice(oldIndex, 1);
+            toModify.metaCount.splice(oldIndex, 1);
+        }
+
     },
     gainXP(skill, count) {
         if(typeof window.Game.SkillXP[skill] == "undefined") {
@@ -148,12 +176,12 @@ export class Item {
     itemData = {
         name: "N/A",
         texture: "./data/base/assets/placeholder.png",
-        type: ITEMTYPE.Generic,
-        stackable: true,
         tags: [],
+        stats: {},
     };
     count = 0;
-    stacks = [];
+    metaData = [];
+    metaCount = [];
 
     /**
      * 
@@ -162,6 +190,27 @@ export class Item {
     constructor(itemData) {
         Object.assign(this.itemData, itemData);
     }
+
+    getStats(metaIndex) {
+        var statBlock = {};
+        var addStat = function(stat, value) {
+            console.log(value);
+            if(!(stat in statBlock)) statBlock[stat] = 0;
+            statBlock[stat] += value;
+            console.log(statBlock);
+        }
+
+        var meta = JSON.parse(this.metaData[metaIndex])
+        if("ascended" in meta) addStat("miningSpeed", 100);
+
+        if(typeof this.itemData.stats != undefined) {
+            for(let statKey of Object.keys(this.itemData.stats)) {
+                addStat(statKey, this.itemData.stats[statKey]);
+            }
+        }
+        return statBlock;
+    }
+
 }
 
 //ResourceNode.onTick()
