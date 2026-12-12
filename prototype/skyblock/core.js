@@ -13,14 +13,14 @@ window.Game = {
     Islands: {},
     Inventory: {},
     Equipment: {
-        Helmet: undefined,
-        Chestplate: undefined,
-        Leggings: undefined,
-        Boots: undefined,
+        Helmet: [],
+        Chestplate: [],
+        Leggings: [],
+        Boots: [],
     },
     HeldItems: {
-        main: undefined,
-        offHand: [],
+        main: [],
+        offhand: [],
     },
     SkillXP: {},
     CurrentAction: undefined,
@@ -155,7 +155,7 @@ window.Game = {
             equipment.classList.add("itemContainer");
             equipment.id = key + "storage";
             var empty = false;
-            if(typeof Game.Equipment[key] == "undefined") empty = true;
+            if(Game.Equipment[key].length == 0) empty = true;
 
             var itemName = document.createElement("p");
             if(empty) {
@@ -300,12 +300,31 @@ window.Game = {
         if(item.itemData.tags.includes("equippable")) {
             var buttonEquip = document.createElement("button");
             buttonEquip.innerHTML = "Equip"
+            buttonEquip.addEventListener("click", function(e) {
+                if(item.itemData.slot != "Tool") {
+                    if(window.Game.Equipment[item.itemData.slot][0].length > 0) {
+                        var itemRef = window.Game.Equipment[item.itemData.slot];
+                        delete itemRef[2].equipped;
+                        util.std.modifyItem(itemRef[0], itemRef[1], JSON.stringify(itemRef[2]));
+                        itemRef = [];
+                    }
+                    var meta = JSON.parse(item.metaData[metaIndex]);
+                    meta.equipped = true;
+                    var newMeta = util.std.modifyItem(itemKey, metaIndex, JSON.stringify(meta));
+                    window.Game.Equipment[item.itemData.slot] = [itemKey, newMeta, meta];
+                } else {
+
+                }
+                
+            })
             var buttonAscend = document.createElement("button");
             buttonAscend.innerHTML = "ASCEND"
             buttonAscend.addEventListener("click", function(e) {
                 var meta = JSON.parse(item.metaData[metaIndex]);
                 meta.ascended = true;
-                util.std.modifyItem(itemKey, item.metaData[metaIndex], JSON.stringify(meta));
+                var newMeta = util.std.modifyItem(itemKey, item.metaIndex, JSON.stringify(meta));
+                window.Game.loadInventory();
+                window.Game.displayItem(itemKey, newMeta);
             })
             selectPanel.append(buttonEquip);
             selectPanel.append(buttonAscend);
@@ -319,9 +338,13 @@ window.Game = {
             Game.Stats[stat] = Game.Data.stats[stat].base;
         }
         for(let equipmentKey of Object.keys(Game.Equipment)) {
-            if(typeof Game.Equipment[equipmentKey] != "undefined") {
+            if(Game.Equipment[equipmentKey].length != 0) {
                 // do the thing that checks for stats
-                for(let stat of Object.keys(Game.Equipment[equipmentKey].itemData.stats)) {
+                var itemRef = Game.Equipment[equipmentKey];
+                // itemRef[0] is a string representing the itemID
+                // itemRef[1] is the metaIndex
+                // itemRef[2] is a cached copy of the metaData for error correction bullshit
+                for(let stat of Object.keys(Game.Inventory[itemRef[0]].getStats(itemRef[1], "live"))) {
                     if(typeof Game.Stats[stat] != "undefined") {
                         Game.Stats[stat] += Game.Equipment[equipmentKey].itemData.stats[stat];
                     }

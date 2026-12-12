@@ -111,6 +111,7 @@ var items = {
     pickaxe: {
         name: "Pickaxe",
         tags: ["equippable", "unstackable", "tool"],
+        slot: "Tool",
         stats: {
             miningSpeed: 100
         }
@@ -118,6 +119,7 @@ var items = {
     helmet: {
         name: "Mining Helmet",
         tags: ["equippable", "unstackable", "helmet"],
+        slot: "Helmet",
         stats: {
             miningFortune: 100
         }

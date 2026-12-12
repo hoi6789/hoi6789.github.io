@@ -63,26 +63,32 @@ export const std = {
         }
         std.print(`Gained ${flooredCount} ${itemData.name}`)
     },
-    modifyItem(item, oldData, newData) {
+    modifyItem(item, modIndex, newData, count) {
         var toModify = window.Game.Inventory[item];
-        var oldIndex = toModify.metaData.indexOf(oldData);
+        var oldIndex = modIndex
         var newIndex = toModify.metaData.indexOf(newData);
         if(oldIndex == -1) {
-            std.print("Error: no item found to modify");
+            std.print("what the fuck");
             return;
+        }
+        if(toModify.metaCount[oldIndex] < count) {
+            std.print("Error: not enough items to modify, somehow")
+            return
         }
         if(newIndex == -1) {
             toModify.metaData.push(newData);
-            toModify.metaCount.push(1);
+            toModify.metaCount.push(count);
+            newIndex = toModify.metaData.length - 1;
         } else {
-            toModify.metaCount[newIndex] += 1;
+            toModify.metaCount[newIndex] += count;
         }
-        toModify.metaCount[oldIndex] -= 1;
+        toModify.metaCount[oldIndex] -= count;
         if(toModify.metaCount[oldIndex] == 0) {
             toModify.metaData.splice(oldIndex, 1);
             toModify.metaCount.splice(oldIndex, 1);
+            newIndex -= 1;
         }
-
+        return newIndex;
     },
     gainXP(skill, count) {
         if(typeof window.Game.SkillXP[skill] == "undefined") {
@@ -191,7 +197,7 @@ export class Item {
         Object.assign(this.itemData, itemData);
     }
 
-    getStats(metaIndex) {
+    getStats(metaIndex, context) {
         var statBlock = {};
         var addStat = function(stat, value) {
             console.log(value);
