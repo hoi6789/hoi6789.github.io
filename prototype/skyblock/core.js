@@ -1,5 +1,7 @@
 import * as mining from "./data/base/skills/mining.js"
 import * as islands from "./data/base/islands.js"
+import * as recipes from "./data/base/recipes.js"
+import * as collections from "./data/base/collections.js"
 import * as util from "./util.js"
 var skills = [mining]
 
@@ -23,6 +25,8 @@ window.Game = {
         
     ],
     SkillXP: {},
+    SkillLevels: {},
+    XPCurve: [],
 
     Listeners: {},
     CurrentAction: undefined,
@@ -81,7 +85,6 @@ window.Game = {
                 nodeImg.src = node.image;
                 nodeImg.addEventListener("error", function(e) {
                     this.src = './data/base/assets/placeholder.png';
-                    console.log("error lol");
                 });
                 newNodeDisplay.appendChild(nodeImg);
 
@@ -130,7 +133,6 @@ window.Game = {
             islandImg.src = Game.Islands[key].image;
             islandImg.addEventListener("error", function(e) {
                 this.src = './data/base/assets/placeholder.png';
-                console.log("error lol");
             })
 
             var tooltipSpan = document.createElement("span");
@@ -168,7 +170,6 @@ window.Game = {
             
             itemImage.addEventListener("error", function(e) {
                 this.src = './data/base/assets/placeholder.png';
-                console.log("error lol");
             });
             equipment.appendChild(itemImage);
             equipmentDisplay.appendChild(equipment)
@@ -199,7 +200,6 @@ window.Game = {
                 itemImage.src = Game.Inventory[key].itemData.texture;
                 itemImage.addEventListener("error", function(e) {
                     this.src = './data/base/assets/placeholder.png';
-                    console.log("error lol");
                 })
                 item.appendChild(itemImage);
 
@@ -247,7 +247,7 @@ window.Game = {
     },
 
     displayItem(itemKey, metaIndex) {
-        console.log(itemKey);
+        //console.log(itemKey);
         Game.LastItem = [itemKey, metaIndex];
         var item = Game.Inventory[itemKey];
         var selectPanel = document.getElementById("rightModal");
@@ -258,7 +258,6 @@ window.Game = {
         itemImage.src = item.itemData.texture;
         itemImage.addEventListener("error", function(e) {
             this.src = './data/base/assets/placeholder.png';
-            console.log("error lol");
         })
         selectPanel.append(itemImage);
         // render item name
@@ -315,14 +314,16 @@ window.Game = {
             buttonEquip.addEventListener("click", function(e) {
                 var newMeta;
                 if(window.Game.Equipment[item.itemData.slot].length > 0) {
+                    // unequip item
                     var itemRef = window.Game.Equipment[item.itemData.slot];
-                    console.log(itemRef);
+                    console.log(itemRef[2]);
                     delete itemRef[2].equipped;
-                    console.log(itemRef);
+                    console.log(itemRef[2]);
                     newMeta = util.std.modifyItem(itemRef[0], itemRef[1], JSON.stringify(itemRef[2]), 1);
                     window.Game.Equipment[item.itemData.slot] = [];
                 }
                 if(!isEquipped) {
+                    // equip item
                     var meta = JSON.parse(item.metaData[metaIndex]);
                     meta.equipped = true;
                     newMeta = util.std.modifyItem(itemKey, metaIndex, JSON.stringify(meta), 1);
@@ -384,6 +385,28 @@ for(var i = 0; i < skills.length; i++) {
 
 Object.assign(Game.Islands, islands.default)
 
+function generateCurve() {
+    var maxLevel = 30;
+    var xpBase = 50;
+    var xpMult = 0.5;
+    var xpExpRoot = 1.2;
+    var xpExpPower = 0.6;
+    var retArray = [];
+    var tally = 0;
+
+    for(let i = 0; i < maxLevel; i++) {
+        tally += xpBase + (xpBase * xpMult * i * Math.pow(xpExpRoot, xpExpPower * i));
+        if(tally < 100) {
+            retArray.push(Number(tally.toPrecision(1)));
+        } else {
+            retArray.push(Number(tally.toPrecision(2)));
+        }
+    }
+
+    return retArray;
+}
+
+Game.XPCurve = generateCurve();
 
 Game.loadIslands();
 Game.displayIsland("hub");
@@ -391,5 +414,8 @@ util.std.gainItem("helmet", 2);
 util.std.gainItem("helmet2", 1);
 setInterval(Game.doGameTick, Game.Speed);
 
+
+
 window.Util = util;
-console.log(Game.Data)
+console.log(Game.Data);
+console.log(Game.XPCurve);

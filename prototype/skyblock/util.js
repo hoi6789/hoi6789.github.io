@@ -91,11 +91,33 @@ export const std = {
         if(toModify.metaCount[oldIndex] == 0) {
             toModify.metaData.splice(oldIndex, 1);
             toModify.metaCount.splice(oldIndex, 1);
-            if(newIndex > oldIndex) indexChanged = true;
+            indexChanged = true;
         }
+        if(indexChanged) {
+            if(newIndex > oldIndex) newIndex -= 1;
+            console.log("stage 0");
+            console.log(window.Game.Data.items[item].tags);
+            if(window.Game.Data.items[item].tags.includes("equippable")) {
+                // check if the item is equippable
+                // then check if the item is currently equipped
+                // then check if the item's equip slot has decreased (compare removed oldIndex w/ item index)
+                // then remove item
+                console.log("stage 1");
+                if(window.Game.Equipment[window.Game.Data.items[item].slot][0] == item) {
+                    console.log("stage 2");
+                    if(window.Game.Equipment[window.Game.Data.items[item].slot][1] >= oldIndex) {
+                        console.log("stage 3");
+                        window.Game.Equipment[window.Game.Data.items[item].slot][1] -= 1;
+                    }
+                }
+            }
+        }
+        console.log(newData)
+        console.log(JSON.parse(newData));
         if("equipped" in JSON.parse(newData)) {
             window.Game.Equipment[window.Game.Data.items[item].slot][1] = newIndex;
-            window.Game.Equipment[window.Game.Data.items[item].slot][2] = newData;
+            window.Game.Equipment[window.Game.Data.items[item].slot][2] = JSON.parse(newData);
+            window.Game.updateStats();
         }
         console.log(newIndex);
         return newIndex;
@@ -104,7 +126,14 @@ export const std = {
         if(typeof window.Game.SkillXP[skill] == "undefined") {
             window.Game.SkillXP[skill] = 0;
         }
+        if(typeof window.Game.SkillLevels[skill] == "undefined") {
+            window.Game.SkillLevels[skill] = 0;
+        }
         window.Game.SkillXP[skill] += count;
+        if(window.Game.SkillXP[skill] > window.Game.XPCurve[window.Game.SkillLevels[skill]]) {
+            window.Game.SkillLevels[skill]++;
+            std.print(`LEVEL UP! ${skill} level from ${window.Game.SkillLevels[skill] - 1} to ${window.Game.SkillLevels[skill]}`);
+        }
     },
     print(text) {
         var newLog = document.createElement("p");

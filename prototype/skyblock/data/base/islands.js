@@ -13,7 +13,7 @@ export default {
                             count: 1,
                         }
                     }),
-                    coal: new mining.MiningNode("Coal", "", 8, 4, 4, 3, {
+                    coal: new mining.MiningNode("Coal", "", 8, 4, 4, 20, {
                         coal: {
                             count: 1,
                         }
